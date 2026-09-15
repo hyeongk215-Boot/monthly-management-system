@@ -57,6 +57,18 @@
 <script>
 (function () {
   var currentInfo = null;
+  var currentKey = null;
+
+  function saveSession(key, info) {
+    sessionStorage.setItem("dashboardContext", JSON.stringify({ accessKey: key, info: info }));
+  }
+  function loadSession() {
+    var raw = sessionStorage.getItem("dashboardContext");
+    return raw ? JSON.parse(raw) : null;
+  }
+  function clearSession() {
+    sessionStorage.removeItem("dashboardContext");
+  }
 
   function showToast(msg) {
     var el = document.getElementById("toast");
@@ -99,6 +111,15 @@
     });
   }
 
+  function enterDashboard(key, info) {
+    currentKey = key;
+    currentInfo = info;
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("dashboardArea").style.display = "";
+    renderUserBar(info);
+    renderModules(key);
+  }
+
   function doLogin() {
     var key = document.getElementById("accessKey").value.trim();
     if (!key) { showToast(t("requiredWarning")); return; }
@@ -112,11 +133,9 @@
         showToast(t("invalidKey"));
         return;
       }
-      currentInfo = res.data[0];
-      document.getElementById("loginCard").style.display = "none";
-      document.getElementById("dashboardArea").style.display = "";
-      renderUserBar(currentInfo);
-      renderModules(key);
+      var info = res.data[0];
+      saveSession(key, info);
+      enterDashboard(key, info);
     }).catch(function () {
       btn.disabled = false;
       showToast(t("fetchFail"));
@@ -125,6 +144,8 @@
 
   function doLogout() {
     currentInfo = null;
+    currentKey = null;
+    clearSession();
     document.getElementById("accessKey").value = "";
     document.getElementById("dashboardArea").style.display = "none";
     document.getElementById("loginCard").style.display = "";
@@ -137,8 +158,16 @@
     });
     document.getElementById("logoutBtn").addEventListener("click", doLogout);
     document.addEventListener("langchange", function () {
-      if (currentInfo) { renderUserBar(currentInfo); renderModules(document.getElementById("accessKey").value); }
+      if (currentInfo) { renderUserBar(currentInfo); renderModules(currentKey); }
     });
+
+    // 같은 브라우저 탭에서 대시보드로 다시 돌아온 경우(모듈 페이지의 "← 통합 대시보드" 링크 등),
+    // 이미 로그인한 세션이 있으면 다시 키를 입력하지 않고 바로 모듈 화면을 보여줍니다.
+    // 탭/브라우저를 닫으면 sessionStorage가 사라지므로 그 다음엔 다시 로그인해야 합니다.
+    var saved = loadSession();
+    if (saved && saved.accessKey && saved.info) {
+      enterDashboard(saved.accessKey, saved.info);
+    }
   });
 })();
 </script>
