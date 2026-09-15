@@ -30,10 +30,10 @@ window.I18N = {
     securityNote: "이 화면은 접근키를 어디에도 저장하지 않습니다(주소창에도 남기지 않음). 새로고침하면 다시 로그인해야 합니다."
   },
   zh: {
-    appTitle: "管理部ERP综合仪表盘",
+    appTitle: "管理部ERP开始页面",
     langName: "中文",
 
-    loginHeading: "管理部ERP综合仪表盘",
+    loginHeading: "管理部ERP开始页面",
     loginDesc: "使用同一个接入密钥即可访问会计管理·预算管理·资金执行·业绩分析四大系统。",
     accessKeyLabel: "接入密钥",
     loginBtn: "登录",
