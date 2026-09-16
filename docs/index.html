@@ -5,17 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>관리부 ERP 통합 대시보드</title>
 <link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.setAttribute("data-theme", localStorage.getItem("erpTheme") === "dark" ? "dark" : "light");</script>
 </head>
 <body>
-<header class="topbar">
-  <h1 data-i18n="appTitle">관리부 ERP 통합 대시보드</h1>
-  <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
-    <div class="lang-switch">
-      <button class="lang-btn" data-lang="ko">한국어</button>
-      <button class="lang-btn" data-lang="zh">中文</button>
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <a class="app-brand" href="index.html"><span class="app-brand-text" data-i18n="moduleName"></span></a>
+    <a class="app-nav-item active" href="index.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="app-nav-text" data-i18n="navDash"></span>
+    </a>
+
+    <div class="app-sidebar-foot">
+      <button class="app-theme-btn" id="themeToggle" aria-label="theme"></button>
+      <button class="lang-btn" data-lang="ko">한</button>
+      <button class="lang-btn" data-lang="zh">中</button>
     </div>
-  </div>
-</header>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <h1 data-i18n="appTitle"></h1>
+    </header>
 <main>
   <div class="card key-gate" id="loginCard">
     <h2 data-i18n="loginHeading"></h2>
@@ -46,8 +57,10 @@
       <div class="module-grid" id="moduleGrid"></div>
     </div>
   </div>
-</main>
-<footer>관리부 ERP 통합 대시보드 · China Branch Management ERP</footer>
+    </main>
+    <footer>관리부 ERP 통합 대시보드 · China Branch Management ERP</footer>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="js/config.js"></script>

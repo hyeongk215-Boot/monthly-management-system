@@ -1,5 +1,7 @@
 window.I18N = {
   ko: {
+    moduleName: "관리부 ERP",
+    navDash: "대시보드",
     appTitle: "관리부 ERP 통합 대시보드",
     langName: "한국어",
 
@@ -30,6 +32,8 @@ window.I18N = {
     securityNote: "이 화면은 접근키를 어디에도 저장하지 않습니다(주소창에도 남기지 않음). 새로고침하면 다시 로그인해야 합니다."
   },
   zh: {
+    moduleName: "管理部 ERP",
+    navDash: "开始页面",
     appTitle: "管理部ERP开始页面",
     langName: "中文",
 
