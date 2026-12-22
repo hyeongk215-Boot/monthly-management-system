@@ -65,12 +65,11 @@
 
 <script src="js/config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/common.js"></script>
+<script src="js/i18n.js?v=202612221"></script>
+<script src="js/common.js?v=202612221"></script>
 <script>
 (function () {
   var currentInfo = null;
-  var currentKey = null;
 
   function saveSession(key, info) {
     sessionStorage.setItem("dashboardContext", JSON.stringify({ accessKey: key, info: info }));
@@ -78,9 +77,6 @@
   function loadSession() {
     var raw = sessionStorage.getItem("dashboardContext");
     return raw ? JSON.parse(raw) : null;
-  }
-  function clearSession() {
-    sessionStorage.removeItem("dashboardContext");
   }
 
   function showToast(msg) {
@@ -109,14 +105,14 @@
     return { acct: "moduleAcctDesc", bgt: "moduleBgtDesc", fund: "moduleFundDesc", perf: "modulePerfDesc" }[id] || "";
   }
 
-  function renderModules(accessKey) {
+  function renderModules() {
     var grid = document.getElementById("moduleGrid");
     grid.innerHTML = "";
     var lang = getLang();
     window.APP_CONFIG.MODULES.forEach(function (m) {
       var a = document.createElement("a");
       a.className = "module-tile";
-      a.href = m.path + "?key=" + encodeURIComponent(accessKey);
+      a.href = m.path;
       a.innerHTML =
         "<div class='module-name'>" + (m[lang === "zh" ? "nameZh" : "nameKo"] || m.nameKo) + "</div>" +
         "<div class='module-desc'>" + t(moduleDescKey(m.id)) + "</div>";
@@ -124,13 +120,12 @@
     });
   }
 
-  function enterDashboard(key, info) {
-    currentKey = key;
+  function enterDashboard(info) {
     currentInfo = info;
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("dashboardArea").style.display = "";
     renderUserBar(info);
-    renderModules(key);
+    renderModules();
   }
 
   function doLogin() {
@@ -148,7 +143,7 @@
       }
       var info = res.data[0];
       saveSession(key, info);
-      enterDashboard(key, info);
+      enterDashboard(info);
     }).catch(function () {
       btn.disabled = false;
       showToast(t("fetchFail"));
@@ -157,8 +152,7 @@
 
   function doLogout() {
     currentInfo = null;
-    currentKey = null;
-    clearSession();
+    window.erpSession.clear(); // 모듈에 남은 키와 관리자 키까지 함께 삭제
     document.getElementById("accessKey").value = "";
     document.getElementById("dashboardArea").style.display = "none";
     document.getElementById("loginCard").style.display = "";
@@ -171,7 +165,7 @@
     });
     document.getElementById("logoutBtn").addEventListener("click", doLogout);
     document.addEventListener("langchange", function () {
-      if (currentInfo) { renderUserBar(currentInfo); renderModules(currentKey); }
+      if (currentInfo) { renderUserBar(currentInfo); renderModules(); }
     });
 
     // 같은 브라우저 탭에서 대시보드로 다시 돌아온 경우(모듈 페이지의 "← 통합 대시보드" 링크 등),
@@ -179,7 +173,7 @@
     // 탭/브라우저를 닫으면 sessionStorage가 사라지므로 그 다음엔 다시 로그인해야 합니다.
     var saved = loadSession();
     if (saved && saved.accessKey && saved.info) {
-      enterDashboard(saved.accessKey, saved.info);
+      enterDashboard(saved.info);
     }
   });
 })();
